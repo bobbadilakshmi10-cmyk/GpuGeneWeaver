@@ -1,82 +1,152 @@
+
 # ============================================================
 # GENEWEAVER - FLASK APPLICATION
-# This file handles the web interface, FASTA file processing,
-# DNA sequence validation, and DNA target sequence analysis.
+# Login, FASTA Processing and DNA Sequence Analysis
 # ============================================================
 
-
-# Import Path to work with project file and folder locations.
+# Import Path to work with project folders and file locations.
 from pathlib import Path
 
 # Import StringIO to convert text into a file-like object.
-# This allows BioPython to read uploaded FASTA text.
 from io import StringIO
 
-# Import Flask components:
-# Flask          -> Creates the web application.
-# jsonify        -> Sends data as JSON responses.
-# render_template -> Displays HTML pages.
-# request        -> Receives files and form data from the user.
-from flask import Flask, jsonify, render_template, request
+# Import Flask components.
+from flask import (
+    Flask,
+    jsonify,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    session
+)
 
-# Import BioPython's SeqIO module to parse FASTA files.
+# Import BioPython to parse FASTA files.
 from Bio import SeqIO
 
-# Import the custom function that cleans DNA sequences.
+# Import DNA cleaning function.
 from fastafiles.fasta_pipline import clean_dna
 
-# Import the function that scans sequences and finds
-# matches based on the target and allowed mismatches.
+# Import DNA scanning function.
 from analysis.scoring import scan_sequences
 
+# Import inspect to check the scoring function location and parameters.
 import inspect
 
+
+# Display scoring module information in the terminal.
 print("SCORING FILE:", inspect.getfile(scan_sequences))
 print("FUNCTION PARAMETERS:", inspect.signature(scan_sequences))
+
 
 # ============================================================
 # 1. FLASK APPLICATION CONFIGURATION
 # ============================================================
 
-# Create the main Flask application object.
+# Create the Flask application.
 app = Flask(__name__)
 
-# Find the absolute path of the folder containing this app.py file.
+# Get the absolute path of the project directory.
 BASE_DIR = Path(__file__).resolve().parent
 
-# Define the project's data folder.
-# This can be used to store DNA or project-related data files.
+# Define the data folder.
 UPLOAD_FOLDER = BASE_DIR / "data"
 
-# Limit the maximum request/upload size to 5 MB.
-# This prevents very large files from being uploaded.
+# Set the maximum upload size to 5 MB.
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
+# Secret key for managing Flask sessions.
+# Replace this with a strong random secret before deployment.
+app.secret_key = "geneweaver_secret_key"
+
 
 # ============================================================
-# 2. HOME PAGE ROUTE
+# 2. LOGIN CONFIGURATION
 # ============================================================
 
-# When the user opens the main website URL (/),
-# this function displays the GeneWeaver web page.
+# Sample login credentials.
+# Replace these with database authentication for real users.
+USERNAME = "admin"
+PASSWORD = "admin123"
+
+
+# ============================================================
+# 3. LOGIN PAGE ROUTE
+# ============================================================
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    """Display login page and validate user credentials."""
+
+    # Check whether the user submitted the login form.
+    if request.method == "POST":
+
+        # Get username and password from the form.
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        # Validate login credentials.
+        if username == USERNAME and password == PASSWORD:
+
+            # Store login status in the session.
+            session["logged_in"] = True
+
+            # Store the username in the session.
+            session["username"] = username
+
+            # Redirect to the home page.
+            return redirect(url_for("home"))
+
+        # Display an error for invalid credentials.
+        return render_template(
+            "login.html",
+            error="Invalid username or password"
+        )
+
+    # Display the login page.
+    return render_template("login.html")
+
+
+# ============================================================
+# 4. LOGOUT PAGE ROUTE
+# ============================================================
+
+@app.route("/logout")
+def logout():
+    """Logout the user and clear session information."""
+
+    # Remove all session data.
+    session.clear()
+
+    # Redirect to login page.
+    return redirect(url_for("login"))
+
+
+# ============================================================
+# 5. HOME PAGE ROUTE
+# ============================================================
+
 @app.route("/")
 def home():
     """Display the GeneWeaver home page."""
 
-    # Load index.html from the templates folder.
+    # Check whether the user is logged in.
+    if not session.get("logged_in"):
+        return redirect(url_for("login"))
+
+    # Display index.html.
     return render_template("index.html")
 
 
 # ============================================================
-# 3. APPLICATION HEALTH CHECK API
+# 6. APPLICATION HEALTH CHECK API
 # ============================================================
 
-# This API checks whether the Flask application is running properly.
 @app.route("/api/health")
 def health():
-    """Return the current application status."""
+    """Check whether the Flask application is running."""
 
-    # Send a success message in JSON format.
+    # Return application status in JSON format.
     return jsonify({
         "status": "success",
         "message": "GeneWeaver is running"
@@ -84,149 +154,152 @@ def health():
 
 
 # ============================================================
-# 4. DNA ANALYSIS API
+# 7. DNA ANALYSIS API
 # ============================================================
 
-# This route accepts a POST request from the frontend.
-# The request contains:
-# 1. A FASTA DNA file.
-# 2. A target DNA sequence.
-# 3. Maximum allowed mismatches.
-# 4. Scanning step size.
 @app.route("/api/analyze", methods=["POST"])
 def analyze():
-    """Read a FASTA file and search for target DNA matches."""
+    """Read FASTA file and search for target DNA matches."""
+
+    # Protect the DNA analysis API.
+    if not session.get("logged_in"):
+        return jsonify({
+            "error": "Please login to access DNA analysis."
+        }), 401
 
     try:
+
         # ====================================================
-        # 4.1 GET DATA FROM THE USER REQUEST
+        # 7.1 GET DATA FROM USER REQUEST
         # ====================================================
 
-        # Get the uploaded FASTA file using its form field name.
+        # Get the uploaded FASTA file.
         uploaded_file = request.files.get("fasta_file")
 
-        # Get the target DNA sequence entered by the user.
-        # strip() removes extra spaces.
-        # upper() converts lowercase DNA letters to uppercase.
-        target = request.form.get("target", "").strip().upper()
+        # Get the target DNA sequence.
+        target = request.form.get(
+            "target", ""
+        ).strip().upper()
 
-        # Get the maximum number of mismatches allowed.
-        # If the user does not provide a value, use 3 by default.
+        # Get maximum allowed mismatches.
         max_mismatches = int(
             request.form.get("max_mismatches", 3)
         )
 
-        # Get the scanning step size.
-        # Step = 1 means every possible position is checked.
+        # Get scanning step size.
         step = int(request.form.get("step", 1))
 
+
         # ====================================================
-        # 4.2 VALIDATE THE UPLOADED FASTA FILE
+        # 7.2 VALIDATE UPLOADED FASTA FILE
         # ====================================================
 
-        # Check whether the user selected and uploaded a file.
+        # Check whether a file was uploaded.
         if uploaded_file is None or not uploaded_file.filename:
             return jsonify({
                 "error": "Please upload a FASTA file."
             }), 400
 
-        # Define the file extensions supported by the application.
-        allowed_extensions = {".fa", ".fasta", ".fna"}
+        # Supported FASTA file extensions.
+        allowed_extensions = {
+            ".fa",
+            ".fasta",
+            ".fna"
+        }
 
-        # Extract the file extension and convert it to lowercase.
-        extension = Path(uploaded_file.filename).suffix.lower()
+        # Get the uploaded file extension.
+        extension = Path(
+            uploaded_file.filename
+        ).suffix.lower()
 
-        # Reject the file if it is not a supported FASTA format.
+        # Validate file extension.
         if extension not in allowed_extensions:
             return jsonify({
                 "error": "Upload a .fa, .fasta, or .fna file."
             }), 400
 
+
         # ====================================================
-        # 4.3 VALIDATE THE TARGET DNA SEQUENCE
+        # 7.3 VALIDATE TARGET DNA SEQUENCE
         # ====================================================
 
-        # Check whether the user entered a target DNA sequence.
+        # Check whether target sequence is provided.
         if not target:
             return jsonify({
                 "error": "Enter a target DNA sequence."
             }), 400
 
-        # Clean the target DNA using the custom pipeline function.
-        # This helps standardize the sequence before analysis.
+        # Clean and standardize target DNA.
         target = clean_dna(target)
 
-        # Check that the target contains only valid DNA bases.
-        # A -> Adenine
-        # C -> Cytosine
-        # G -> Guanine
-        # T -> Thymine
+        # Check for valid DNA bases.
         if not target or set(target) - set("ACGT"):
             return jsonify({
                 "error": "The target must contain only A, C, G, and T."
             }), 400
 
+
         # ====================================================
-        # 4.4 VALIDATE SCANNING SETTINGS
+        # 7.4 VALIDATE SCANNING SETTINGS
         # ====================================================
 
-        # The mismatch value cannot be negative.
-        # It also cannot be greater than the target sequence length.
+        # Mismatch count cannot be negative or greater than target length.
         if max_mismatches < 0 or max_mismatches > len(target):
             return jsonify({
                 "error": "Mismatch count must be between 0 and target length."
             }), 400
 
-        # The scanning step must be 1 or greater.
+        # Step size must be at least 1.
         if step < 1:
             return jsonify({
                 "error": "Step must be at least 1."
             }), 400
 
+
         # ====================================================
-        # 4.5 READ AND CLEAN THE UPLOADED FASTA FILE
+        # 7.5 READ UPLOADED FASTA FILE
         # ====================================================
 
-        # Read the uploaded file and decode it into text.
-        # utf-8-sig also handles files containing a UTF-8
-        # byte-order mark (BOM).
+        # Read and decode the uploaded file.
         file_text = uploaded_file.read().decode("utf-8-sig")
 
-        # Create an empty list to store valid FASTA lines.
+        # Create a list to store cleaned FASTA lines.
         cleaned_lines = []
 
-        # Process the uploaded file one line at a time.
+        # Process each line in the uploaded file.
         for line in file_text.splitlines():
 
-            # Remove unnecessary spaces from the line.
+            # Remove unnecessary spaces.
             line = line.strip()
 
-            # Ignore blank lines in the uploaded file.
+            # Ignore empty lines.
             if not line:
                 continue
 
-            # Ignore FASTA comment lines beginning with a semicolon.
+            # Ignore FASTA comment lines.
             if line.startswith(";"):
                 continue
 
-            # Keep valid headers and DNA sequence lines.
+            # Store the cleaned line.
             cleaned_lines.append(line)
 
-        # Combine all cleaned lines into one formatted text string.
+        # Combine all lines into FASTA text.
         cleaned_text = "\n".join(cleaned_lines)
 
+
         # ====================================================
-        # 4.6 PARSE FASTA DNA RECORDS
+        # 7.6 PARSE FASTA RECORDS
         # ====================================================
 
-        # Convert the FASTA text into a file-like object.
-        # BioPython's SeqIO.parse() reads each FASTA record.
+        # Parse FASTA records using BioPython.
         records = list(
-            SeqIO.parse(StringIO(cleaned_text), "fasta")
+            SeqIO.parse(
+                StringIO(cleaned_text),
+                "fasta"
+            )
         )
 
-        # Check whether any valid FASTA records were found.
-        # FASTA records normally begin with a header using ">".
+        # Check whether FASTA records exist.
         if not records:
             return jsonify({
                 "error": (
@@ -235,47 +308,43 @@ def analyze():
                 )
             }), 400
 
+
         # ====================================================
-        # 4.7 PREPARE DNA SEQUENCES FOR ANALYSIS
+        # 7.7 PREPARE DNA SEQUENCES
         # ====================================================
 
-        # Create an empty list to store cleaned DNA records.
+        # Create a list for cleaned DNA sequences.
         sequences = []
 
-        # Process every DNA record from the FASTA file.
+        # Process every FASTA record.
         for record in records:
 
-            # Convert the BioPython sequence object to a string
-            # and clean the DNA sequence.
+            # Convert sequence into a string and clean it.
             sequence = clean_dna(str(record.seq))
 
-            # Add only valid, non-empty sequences to the list.
+            # Store non-empty sequences.
             if sequence:
                 sequences.append({
-                    # Store the FASTA sequence identifier.
+
+                    # Store FASTA sequence identifier.
                     "id": record.id,
 
-                    # Store the cleaned DNA sequence.
+                    # Store cleaned DNA sequence.
                     "sequence": sequence
                 })
 
-        # Check whether usable DNA sequences are available.
+        # Check whether usable sequences exist.
         if not sequences:
             return jsonify({
                 "error": "The FASTA file contains no usable sequences."
             }), 400
 
+
         # ====================================================
-        # 4.8 SCAN DNA SEQUENCES
+        # 7.8 SCAN DNA SEQUENCES
         # ====================================================
 
-        # Call the scoring module to search for DNA sequences
-        # that match the target sequence.
-        #
-        # sequences      -> DNA sequences from the FASTA file.
-        # target         -> DNA pattern entered by the user.
-        # max_mismatches -> Maximum differences allowed.
-        # step           -> Number of positions to move after each scan.
+        # Search for target DNA matches.
         results = scan_sequences(
             sequences=sequences,
             target=target,
@@ -283,85 +352,85 @@ def analyze():
             step=step
         )
 
+
         # ====================================================
-        # 4.9 PREPARE RESULTS FOR THE FRONTEND
+        # 7.9 PREPARE RESULTS FOR FRONTEND
         # ====================================================
 
-        # Limit the results sent to the browser to 5000.
-        # This helps prevent very large API responses.
+        # Display a maximum of 5000 results.
         displayed_results = results[:5000]
 
-        # Return the DNA analysis results in JSON format.
+        # Return results in JSON format.
         return jsonify({
+
+            # API status.
             "status": "success",
 
-            # Number of valid DNA sequences processed.
+            # Number of sequences processed.
             "sequence_count": len(sequences),
 
-            # Total number of matches found.
+            # Total number of matches.
             "results_count": len(results),
 
-            # Results displayed to the user.
+            # DNA analysis results.
             "results": displayed_results,
 
-            # Success message.
+            # Completion message.
             "message": "DNA scan completed."
         })
 
+
     # ========================================================
-    # 4.10 HANDLE EXPECTED USER INPUT ERRORS
+    # 7.10 HANDLE INPUT ERRORS
     # ========================================================
 
-    # Handle invalid number input and file decoding problems.
     except (ValueError, UnicodeDecodeError) as error:
+
+        # Return input error message.
         return jsonify({
             "error": str(error)
         }), 400
 
+
     # ========================================================
-    # 4.11 HANDLE UNEXPECTED APPLICATION ERRORS
+    # 7.11 HANDLE UNEXPECTED ERRORS
     # ========================================================
 
     except Exception:
-        # Save the complete error information in the terminal/log.
-        # This helps developers identify and fix problems.
-        app.logger.exception("GeneWeaver analysis failed")
 
-        # Send a safe error message to the user without exposing
-        # internal application details.
+        # Display complete error details in terminal.
+        app.logger.exception(
+            "GeneWeaver analysis failed"
+        )
+
+        # Return a safe error message.
         return jsonify({
             "error": (
-                "Analysis failed. Check the terminal for "
-                "the detailed error message."
+                "Analysis failed. Check the terminal "
+                "for the detailed error message."
             )
         }), 500
 
 
 # ============================================================
-# 5. HANDLE FILES LARGER THAN THE ALLOWED SIZE
+# 8. HANDLE LARGE FILE UPLOADS
 # ============================================================
 
-# This function is automatically called when a request
-# exceeds the configured 5 MB size limit.
 @app.errorhandler(413)
 def file_too_large(error):
-    """Return an error when the uploaded file is too large."""
+    """Handle files larger than 5 MB."""
 
-    # Send a clear error message to the frontend.
+    # Return file size error.
     return jsonify({
         "error": "File is too large. Maximum size is 5 MB."
     }), 413
 
 
 # ============================================================
-# 6. START THE FLASK APPLICATION
+# 9. START FLASK APPLICATION
 # ============================================================
 
-# Run the application only when this file is executed directly.
-# This prevents the development server from starting when
-# app.py is imported into another Python file.
 if __name__ == "__main__":
 
-    # Start the Flask development server.
-    # Debug mode helps display detailed errors during development.
+    # Start Flask development server.
     app.run(debug=True)
