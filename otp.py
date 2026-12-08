@@ -1,25 +1,37 @@
+
 # Import random module to generate random characters and numbers
 import random
 
-# Define a function to generate OTP
+# Define a function to generate an OTP
 def genotp():
 
-    # Initialize an empty string to store the OTP
+    # Initialize an empty string to store the generated OTP
     otp = ''
 
-    # Create a list of uppercase letters (A to Z)
+    # Generate a list of uppercase alphabets from A to Z
     u_l = [chr(i) for i in range(ord('A'), ord('Z') + 1)]
 
-    # Create a list of lowercase letters (a to z)
+    # Generate a list of lowercase alphabets from a to z
     s_l = [chr(i) for i in range(ord('a'), ord('z') + 1)]
 
-    # Repeat the loop 2 times to generate 2 sets of characters
+    # Repeat the loop 2 times to generate 2 sets of OTP characters
     for i in range(2):
 
-        # Select one random uppercase letter
-        # Generate one random digit between 0 and 9
-        # Select one random lowercase letter
-        otp = otp + random.choice(u_l) + str(random.randint(0, 9)) + random.choice(s_l)
+        # Select a random uppercase letter
+        upper = random.choice(u_l)
 
-    # Return the generated OTP
+        # Generate a random digit between 0 and 9
+        digit = random.randint(0, 9)
+
+        # Select a random lowercase letter
+        lower = random.choice(s_l)
+
+        # Combine uppercase letter, digit, and lowercase letter
+        # and append them to the OTP string
+        otp = otp + upper + str(digit) + lower
+
+    # Return the final generated OTP
     return otp
+
+# Call the function and display the generated OTP
+print("Generated OTP:", genotp())
