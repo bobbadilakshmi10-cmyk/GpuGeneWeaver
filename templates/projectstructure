@@ -1,0 +1,44 @@
+ Project Structure – GeneWeaver
+The GeneWeaver project is organized into different folders and Python files. Each module performs a specific task, making the application easier to develop, test, and maintain.
+Project folder structure
+Based on your VS Code screenshot:
+GpuGeneWeaver/
+│
+├── analysis/
+│   ├── __pycache__/
+│   ├── __init__.py
+│   └── scoring.py
+│
+├── data/
+│
+├── fastafiles/
+│
+├── GpuGeneWeaver/
+│
+├── templates/
+│   ├── index.html
+│   └── login.html
+│
+├── app.py
+├── GeneWeaver Project Documentation
+├── GeneWeaver_Member_Overview.pdf
+├── images.jpg
+├── otp.py
+├── stoken.py
+└── test_pipeline.py
+
+
+Description of files and folders
+File / Folder	Description
+analysis/	Contains DNA sequence analysis modules.
+scoring.py	Scans DNA sequences and identifies matching regions based on mismatches.
+data/	Stores sample FASTA files and input data.
+fastafiles/	Contains FASTA processing and DNA preparation modules.
+templates/	Stores HTML pages for the web application.
+index.html	Main page for uploading FASTA files and analyzing DNA sequences.
+login.html	Login interface for the application.
+app.py	Main Flask application that handles routes and user requests.
+otp.py	Generates One-Time Passwords (OTP).
+stoken.py	Handles secure token generation and verification.
+test_pipeline.py	Contains test cases for FASTA processing using Pytest.
+images.jpg	Image asset used in the application.
