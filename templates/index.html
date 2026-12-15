@@ -3,33 +3,34 @@
 <html lang="en">
 
 <head>
-    <!-- Defines character encoding -->
+
+    <!-- Defines the character encoding to support standard characters -->
     <meta charset="UTF-8">
 
-    <!-- Makes the webpage responsive on mobile devices -->
+    <!-- Makes the webpage responsive on mobile, tablet and desktop devices -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- Webpage title -->
+    <!-- Defines the webpage title displayed in the browser tab -->
     <title>GeneWeaver: GPU-Accelerated CRISPR Alignment Engine</title>
 
-    <!-- Adds favicon (small browser tab icon) -->
+    <!-- Adds a small icon to the browser tab -->
     <link rel="icon" type="image/jpeg"
           href="{{ url_for('static', filename='images.jpg') }}">
 
-    <!-- Imports Bootstrap CSS for responsive styling -->
+    <!-- Imports Bootstrap CSS to support responsive webpage styling -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
 
     <style>
 
-        /* Removes default margin and padding from all elements */
+        /* Removes default margin and padding and applies consistent box sizing */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
-        /* Styles the complete webpage background and text */
+        /* Defines the overall webpage font, background, text color and spacing */
         body {
             font-family: 'Segoe UI', Arial, sans-serif;
             background: linear-gradient(135deg, #071c2c, #123e50, #087f70);
@@ -38,12 +39,12 @@
             padding: 35px 15px;
         }
 
-        /* Controls the maximum width of the main content */
+        /* Controls the maximum width of the main content container */
         .container {
             max-width: 1050px;
         }
 
-        /* Styles the project heading section */
+        /* Aligns the project heading and description to the center */
         .header {
             text-align: center;
             margin-bottom: 30px;
@@ -59,18 +60,18 @@
             text-shadow: 0 3px 12px #00000050;
         }
 
-        /* Highlights the GeneWeaver name in green */
+        /* Highlights the GeneWeaver name using green color */
         .header h1 span {
             color: #46e6b2;
         }
 
-        /* Styles the project description */
+        /* Styles the project description below the heading */
         .header p {
             color: #c6e9e5;
             font-size: 16px;
         }
 
-        /* Creates a box for scrolling introduction text */
+        /* Creates a container that hides overflowing scrolling text */
         .marquee-box {
             overflow: hidden;
             white-space: nowrap;
@@ -81,7 +82,7 @@
             margin-bottom: 25px;
         }
 
-        /* Styles and animates the scrolling text */
+        /* Styles the introduction text and applies scrolling animation */
         .marquee-text {
             display: inline-block;
             color: #75f5ca;
@@ -91,18 +92,21 @@
             animation: scrolling 18s linear infinite;
         }
 
-        /* Defines the scrolling animation movement */
+        /* Defines the starting and ending positions of the scrolling animation */
         @keyframes scrolling {
+
+            /* Defines the initial horizontal position */
             from {
                 transform: translateX(0);
             }
 
+            /* Moves the text completely towards the left */
             to {
                 transform: translateX(-100%);
             }
         }
 
-        /* Styles the white content panels */
+        /* Creates white content panels with rounded corners and shadow effects */
         .panel {
             background: #ffffff;
             color: #263746;
@@ -113,12 +117,12 @@
             transition: transform 0.3s ease;
         }
 
-        /* Moves the panel slightly upward when hovering */
+        /* Moves the panel slightly upward when the mouse hovers over it */
         .panel:hover {
             transform: translateY(-3px);
         }
 
-        /* Styles the panel headings */
+        /* Styles section headings with green text and a bottom border */
         .panel h2 {
             color: #087f70;
             font-size: 23px;
@@ -128,7 +132,7 @@
             padding-bottom: 12px;
         }
 
-        /* Styles form labels */
+        /* Defines the appearance and spacing of form labels */
         label {
             display: block;
             font-weight: 650;
@@ -137,7 +141,7 @@
             color: #263746;
         }
 
-        /* Styles text, number and file input fields */
+        /* Applies common styling to text, number and file input fields */
         input[type="text"],
         input[type="number"],
         input[type="file"] {
@@ -151,19 +155,19 @@
             transition: all 0.3s ease;
         }
 
-        /* Highlights an input field when selected */
+        /* Highlights input fields when users click or focus on them */
         input:focus {
             border-color: #07977d;
             box-shadow: 0 0 0 4px #07977d20;
             background: #ffffff;
         }
 
-        /* Displays a pointer when selecting a file */
+        /* Displays a pointer cursor when selecting a file */
         input[type="file"] {
             cursor: pointer;
         }
 
-        /* Styles the file selection button */
+        /* Customizes the file selection button inside the file input */
         input[type="file"]::file-selector-button {
             background: #e0f5ef;
             color: #087f70;
@@ -175,7 +179,7 @@
             cursor: pointer;
         }
 
-        /* Styles the DNA scan button */
+        /* Styles the DNA scanning form submission button */
         button {
             width: 100%;
             margin-top: 28px;
@@ -190,20 +194,20 @@
             transition: all 0.3s ease;
         }
 
-        /* Changes button appearance when hovering */
+        /* Changes button color and position when users hover over it */
         button:hover:not(:disabled) {
             background: linear-gradient(135deg, #06685c, #079b77);
             transform: translateY(-2px);
             box-shadow: 0 7px 18px #087f7040;
         }
 
-        /* Changes appearance when button is disabled */
+        /* Reduces button opacity and prevents clicking when it is disabled */
         button:disabled {
             opacity: 0.6;
             cursor: not-allowed;
         }
 
-        /* Styles success and error messages */
+        /* Styles the area used to display success and error messages */
         #message {
             margin-top: 20px;
             padding: 12px;
@@ -213,7 +217,7 @@
             color: #087f70;
         }
 
-        /* Styles the DNA analysis summary */
+        /* Highlights the summary containing sequence and matching information */
         #summary {
             background: #e8f7f2;
             color: #087f70;
@@ -224,14 +228,14 @@
             overflow-wrap: anywhere;
         }
 
-        /* Allows horizontal scrolling for wide result tables */
+        /* Enables horizontal scrolling when the results table exceeds screen width */
         .table-container {
             width: 100%;
             overflow-x: auto;
             border-radius: 10px;
         }
 
-        /* Styles the results table */
+        /* Defines the layout and appearance of the DNA scanning results table */
         table {
             width: 100%;
             border-collapse: collapse;
@@ -239,7 +243,7 @@
             min-width: 500px;
         }
 
-        /* Styles table headings and data cells */
+        /* Sets spacing, borders and text alignment for table headings and cells */
         th, td {
             padding: 13px;
             border: 1px solid #e0e7eb;
@@ -247,7 +251,7 @@
             font-size: 14px;
         }
 
-        /* Styles the table heading row */
+        /* Highlights the table heading row with a green background */
         th {
             background: #087f70;
             color: #ffffff;
@@ -255,17 +259,17 @@
             font-weight: 700;
         }
 
-        /* Adds alternate background colors to table rows */
+        /* Applies an alternate background color to even-numbered result rows */
         tbody tr:nth-child(even) {
             background: #f0faf7;
         }
 
-        /* Highlights a table row when hovering */
+        /* Highlights individual result rows when the mouse hovers over them */
         tbody tr:hover {
             background: #dff5ed;
         }
 
-        /* Styles the footer section */
+        /* Aligns the footer text to the center of the webpage */
         .footer {
             text-align: center;
             color: #c6e9e5;
@@ -273,32 +277,39 @@
             margin-top: 25px;
         }
 
-        /* Responsive design for tablets and mobile devices */
+        /* Adjusts webpage spacing and font sizes for smaller devices */
         @media (max-width: 768px) {
 
+            /* Reduces the body padding on mobile and tablet screens */
             body {
                 padding: 20px 10px;
             }
 
+            /* Reduces the project heading font size */
             .header h1 {
                 font-size: 25px;
             }
 
+            /* Reduces content panel padding for smaller screens */
             .panel {
                 padding: 20px;
             }
 
+            /* Adjusts section heading size for smaller devices */
             .panel h2 {
                 font-size: 20px;
             }
 
+            /* Reduces the scrolling text font size */
             .marquee-text {
                 font-size: 13px;
             }
         }
 
-        /* Reduces animations for users who prefer less motion */
+        /* Minimizes animations for users who prefer reduced motion */
         @media (prefers-reduced-motion: reduce) {
+
+            /* Applies reduced animation and transition durations to all elements */
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
                 transition-duration: 0.01ms !important;
@@ -310,27 +321,28 @@
 
 <body>
 
-    <!-- Main container holds all webpage content -->
+    <!-- Main container groups and centers all webpage sections -->
     <div class="container">
 
-        <!-- Project Header -->
+        <!-- Displays the GeneWeaver project heading and description -->
         <div class="header">
 
-            <!-- Displays the project name -->
+            <!-- Displays the main project title with a highlighted name -->
             <h1>
                 🧬 Gene<span>Weaver</span>
             </h1>
 
-            <!-- Displays the project subtitle -->
+            <!-- Describes the main purpose of the project -->
             <p>
                 GPU-Accelerated CRISPR Alignment Engine
             </p>
 
         </div>
 
-        <!-- Displays scrolling project introduction -->
+        <!-- Displays an animated introduction about the project functionality -->
         <div class="marquee-box">
 
+            <!-- Contains the text that moves continuously from right to left -->
             <div class="marquee-text">
                 Upload your FASTA file and scan DNA sequences
                 to identify target matches using GeneWeaver.
@@ -338,19 +350,21 @@
 
         </div>
 
-        <!-- DNA scanning form section -->
+        <!-- Contains the input fields required for DNA sequence analysis -->
         <div class="panel">
 
+            <!-- Displays the heading of the DNA analysis form -->
             <h2>🧪 DNA Sequence Analysis</h2>
 
-            <!-- Form collects DNA scanning details -->
+            <!-- Collects the target sequence, FASTA file and scanning parameters -->
             <form id="scanForm">
 
-                <!-- Input for target DNA sequence -->
+                <!-- Label for the target DNA sequence input field -->
                 <label for="target">
                     Target DNA Sequence
                 </label>
 
+                <!-- Accepts the DNA sequence that will be searched in FASTA records -->
                 <input
                     id="target"
                     name="target"
@@ -360,11 +374,12 @@
                     required
                 >
 
-                <!-- Allows the user to upload a FASTA file -->
+                <!-- Label for selecting a FASTA file from the user's device -->
                 <label for="fasta_file">
                     📁 Upload FASTA File
                 </label>
 
+                <!-- Accepts supported FASTA file formats for DNA analysis -->
                 <input
                     id="fasta_file"
                     name="fasta_file"
@@ -373,11 +388,12 @@
                     required
                 >
 
-                <!-- Accepts the maximum allowed mismatches -->
+                <!-- Label for the maximum allowed DNA sequence mismatches -->
                 <label for="max_mismatches">
                     Maximum Mismatches
                 </label>
 
+                <!-- Specifies the maximum number of differences allowed during matching -->
                 <input
                     id="max_mismatches"
                     name="max_mismatches"
@@ -387,11 +403,12 @@
                     required
                 >
 
-                <!-- Accepts the scanning step value -->
+                <!-- Label for the scanning interval input field -->
                 <label for="step">
                     Scan Step
                 </label>
 
+                <!-- Specifies how many positions the scanning window moves forward -->
                 <input
                     id="step"
                     name="step"
@@ -401,37 +418,39 @@
                     required
                 >
 
-                <!-- Submits the DNA scanning form -->
+                <!-- Submits the form and starts the DNA scanning process -->
                 <button type="submit" id="scanButton">
                     🔍 Scan DNA
                 </button>
 
             </form>
 
-            <!-- Displays scanning status and error messages -->
+            <!-- Displays scanning progress, success messages and error information -->
             <p id="message" role="status" aria-live="polite"></p>
 
         </div>
 
-        <!-- Displays DNA scanning results -->
+        <!-- Contains the output generated after DNA sequence analysis -->
         <div class="panel">
 
+            <!-- Displays the heading of the DNA scanning results section -->
             <h2>📊 Scan Results</h2>
 
-            <!-- Displays number of sequences and matches -->
+            <!-- Displays the total number of sequences scanned and matches found -->
             <p id="summary">
                 Upload a FASTA file to begin DNA analysis.
             </p>
 
-            <!-- Table displays matching DNA regions -->
+            <!-- Provides a scrollable area for displaying matching DNA results -->
             <div class="table-container">
 
+                <!-- Displays dynamically generated DNA scanning results -->
                 <table id="resultsTable">
 
-                    <!-- JavaScript dynamically adds column headings -->
+                    <!-- JavaScript dynamically inserts the result column headings -->
                     <thead></thead>
 
-                    <!-- JavaScript dynamically adds result rows -->
+                    <!-- JavaScript dynamically inserts the matching DNA records -->
                     <tbody></tbody>
 
                 </table>
@@ -440,7 +459,7 @@
 
         </div>
 
-        <!-- Project footer -->
+        <!-- Displays project copyright and identification information -->
         <div class="footer">
 
             <p>
@@ -452,162 +471,162 @@
 
     </div>
 
-
-    <!-- JavaScript section handles form submission and results -->
+    <!-- JavaScript section handles form submission and displays analysis results -->
     <script>
 
-        // Get the DNA scanning form element
+        // Retrieves the DNA scanning form from the HTML document
         const form = document.getElementById("scanForm");
 
-        // Get the element used to display status messages
+        // Retrieves the element used to display status and error messages
         const message = document.getElementById("message");
 
-        // Get the element used to display the result summary
+        // Retrieves the element used to display the DNA analysis summary
         const summary = document.getElementById("summary");
 
-        // Get the scan button element
+        // Retrieves the scan button to control its state during processing
         const button = document.getElementById("scanButton");
 
-        // Get the table heading section
+        // Retrieves the table header section where column names are inserted
         const tableHead =
             document.querySelector("#resultsTable thead");
 
-        // Get the table body section
+        // Retrieves the table body section where DNA matching records are displayed
         const tableBody =
             document.querySelector("#resultsTable tbody");
 
 
-        // Runs this function when the user submits the form
+        // Registers an asynchronous event listener for form submission
         form.addEventListener("submit", async function(event) {
 
-            // Prevents the browser from refreshing the page
+            // Prevents the default form submission and page reload behavior
             event.preventDefault();
 
-            // Displays a scanning message
+            // Informs the user that DNA sequence analysis has started
             message.textContent = "Scanning DNA. Please wait...";
 
-            // Displays a processing message in the summary
+            // Updates the summary section to indicate that sequences are processing
             summary.textContent = "Processing DNA sequences...";
 
-            // Removes previous table headings
+            // Removes previously generated table column headings
             tableHead.replaceChildren();
 
-            // Removes previous table results
+            // Removes previously displayed DNA scanning results
             tableBody.replaceChildren();
 
-            // Disables the button to prevent multiple submissions
+            // Disables the scan button to prevent multiple submissions
             button.disabled = true;
 
-            // Changes button text while scanning
+            // Changes the button text to indicate that scanning is in progress
             button.textContent = "⏳ Scanning...";
 
 
             try {
 
-                // Collects all form values, including the uploaded file
+                // Collects all form input values and the uploaded FASTA file
                 const formData = new FormData(form);
 
-                // Sends form data to the Flask backend API
+                // Sends the collected form data to the Flask DNA analysis API
                 const response = await fetch("/api/analyze", {
 
-                    // Uses POST to send data to the server
+                    // Uses the HTTP POST method to submit data to the server
                     method: "POST",
 
-                    // Sends collected form data
+                    // Attaches the collected form data as the request body
                     body: formData
 
                 });
 
-                // Converts the Flask response into JSON format
+                // Converts the Flask server response into a JavaScript object
                 const data = await response.json();
 
-                // Checks whether the backend returned an error
+                // Checks whether the server response indicates a failed request
                 if (!response.ok) {
 
-                    // Displays the backend error message
+                    // Generates an error using the message returned by the Flask API
                     throw new Error(
                         data.error || "DNA scan failed."
                     );
 
                 }
 
-                // Displays the success message from Flask
+                // Displays the success message received from the Flask backend
                 message.textContent = data.message;
 
-                // Displays the total sequences and matches
+                // Displays the total sequences scanned and matching regions identified
                 summary.textContent =
                     "Sequences scanned: " + data.sequence_count +
                     " | Total matches: " + data.results_count;
 
 
-                // Checks whether the backend returned any results
+                // Checks whether the backend returned any matching DNA regions
                 if (!data.results || data.results.length === 0) {
 
-                    // Creates a new table row
+                    // Creates a new HTML table row for the no-results message
                     const row = document.createElement("tr");
 
-                    // Creates a new table cell
+                    // Creates a table cell to hold the no-results message
                     const cell = document.createElement("td");
 
-                    // Displays a message when no matches are found
+                    // Displays a message when no matching DNA regions are found
                     cell.textContent =
                         "No matching DNA regions found.";
 
-                    // Makes the cell occupy one column
+                    // Makes the message cell occupy one table column
                     cell.colSpan = 1;
 
-                    // Adds the cell to the row
+                    // Adds the message cell to the newly created table row
                     row.appendChild(cell);
 
-                    // Adds the row to the table body
+                    // Adds the completed row to the results table body
                     tableBody.appendChild(row);
 
-                    // Stops further execution
+                    // Stops further execution because there are no results to display
                     return;
 
                 }
 
 
-                // Gets column names from the first result object
+                // Extracts the property names from the first result object as columns
                 const columns = Object.keys(data.results[0]);
 
-                // Creates a new row for table headings
+                // Creates a table row to store dynamically generated column headings
                 const headerRow = document.createElement("tr");
 
-                // Loops through each column name
+                // Iterates through each column name to generate table headings
                 columns.forEach(function(column) {
 
-                    // Creates a table heading cell
+                    // Creates an HTML table heading element
                     const th = document.createElement("th");
 
-                    // Sets the column name as heading text
+                    // Sets the current column name as the heading text
                     th.textContent = column;
 
-                    // Adds heading cell to the header row
+                    // Appends the heading cell to the header row
                     headerRow.appendChild(th);
 
                 });
 
-                // Adds the completed heading row to the table
+                // Inserts the completed heading row into the table header section
                 tableHead.appendChild(headerRow);
 
 
-                // Loops through every DNA matching result
+                // Iterates through all DNA matching records returned by the Flask API
                 data.results.forEach(function(result) {
 
-                    // Creates a new row for each result
+                    // Creates a separate table row for each matching DNA record
                     const row = document.createElement("tr");
 
-                    // Loops through every column
+                    // Iterates through each column to generate the corresponding data cells
                     columns.forEach(function(column) {
 
-                        // Creates a new table data cell
+                        // Creates a table data cell for the current result value
                         const cell = document.createElement("td");
 
-                        // Gets the value for the current column
+                        // Retrieves the value associated with the current column
                         const value = result[column];
 
-                        // Converts the value into displayable text
+                        // Converts the result value into readable text for display
+                        // Handles null, undefined, object and normal data types
                         cell.textContent =
                             value === null || value === undefined
                                 ? ""
@@ -615,22 +634,21 @@
                                     ? JSON.stringify(value)
                                     : String(value);
 
-                        // Adds the cell to the current row
+                        // Appends the current data cell to its corresponding table row
                         row.appendChild(cell);
 
                     });
 
-                    // Adds the completed row to the results table
+                    // Adds the completed result row to the table body
                     tableBody.appendChild(row);
 
                 });
 
 
-                // Checks whether the backend returned more results
-                // than the number currently displayed
+                // Checks whether the backend returned more results than displayed
                 if (data.results_count > data.results.length) {
 
-                    // Displays information about the shown results
+                    // Informs the user that only the first available results are displayed
                     message.textContent +=
                         " Showing the first " +
                         data.results.length + " results.";
@@ -640,20 +658,20 @@
 
             } catch(error) {
 
-                // Displays an error if scanning fails
+                // Displays the error message if the API request or analysis fails
                 message.textContent =
                     "Error: " + error.message;
 
-                // Updates the summary with failure information
+                // Updates the summary section to indicate unsuccessful analysis
                 summary.textContent =
                     "DNA analysis could not be completed.";
 
             } finally {
 
-                // Enables the scan button again
+                // Re-enables the scan button after processing is completed or fails
                 button.disabled = false;
 
-                // Restores the original button text
+                // Restores the original button text for the next scanning operation
                 button.textContent = "🔍 Scan DNA";
 
             }
