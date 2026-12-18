@@ -52,6 +52,9 @@ BASE_DIR = Path(__file__).resolve().parent
 # Define data folder.
 UPLOAD_FOLDER = BASE_DIR / "data"
 
+# Create data folder if it does not exist.
+UPLOAD_FOLDER.mkdir(exist_ok=True)
+
 # Set maximum upload size to 5 MB.
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
@@ -114,13 +117,19 @@ def login():
 
 @app.route("/logout", methods=["GET", "POST"])
 def logout():
-    """Logout user and clear session information."""
+    """Display logout confirmation and clear session."""
 
-    # Remove all session information.
-    session.clear()
+    # Check whether the user clicked Yes, Logout.
+    if request.method == "POST":
 
-    # Redirect to login page.
-    return redirect(url_for("login"))
+        # Clear all session information.
+        session.clear()
+
+        # Redirect the user to login page.
+        return redirect(url_for("login"))
+
+    # Display logout confirmation page.
+    return render_template("logout.html")
 
 
 # ============================================================
@@ -133,6 +142,8 @@ def home():
 
     # Check whether user is logged in.
     if not session.get("logged_in"):
+
+        # Redirect unauthenticated users to login.
         return redirect(url_for("login"))
 
     # Display index.html.
