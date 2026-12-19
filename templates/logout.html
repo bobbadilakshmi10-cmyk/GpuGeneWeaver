@@ -4,32 +4,38 @@
 
 <head>
 
-    <!-- Defines the character encoding -->
+    <!-- Specifies the character encoding to support standard characters and symbols -->
     <meta charset="UTF-8">
 
-    <!-- Makes the page responsive on all devices -->
+    <!-- Makes the webpage responsive and adjusts the layout to different screen sizes -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- Sets the browser tab title -->
+    <!-- Defines the title displayed in the browser tab -->
     <title>GeneWeaver - Logout</title>
 
-    <!-- Imports Bootstrap CSS -->
+    <!-- Imports the Bootstrap 5.3.3 CSS framework for styling and responsive design -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
 
-    <!-- Defines custom styles for the logout page -->
+    <!-- Defines custom CSS styles for the GeneWeaver logout confirmation page -->
     <style>
 
+        /* Removes default body margin and centers the logout card vertically and horizontally */
         body {
             margin: 0;
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
+
+            /* Applies a light green gradient background */
             background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+
+            /* Sets Arial as the default font for the webpage */
             font-family: Arial, sans-serif;
         }
 
+        /* Styles the main logout confirmation card */
         .logout-card {
             width: 90%;
             max-width: 450px;
@@ -37,20 +43,25 @@
             background: white;
             border-radius: 18px;
             text-align: center;
+
+            /* Adds a soft shadow effect around the card */
             box-shadow: 0 8px 25px rgba(0,0,0,0.12);
         }
 
+        /* Styles the checkmark icon displayed at the top of the logout card */
         .logout-icon {
             font-size: 65px;
             color: #198754;
             margin-bottom: 15px;
         }
 
+        /* Styles the GeneWeaver project heading */
         h2 {
             color: #198754;
             font-weight: bold;
         }
 
+        /* Defines the appearance of the Yes, Logout button */
         .btn-logout {
             background-color: #198754;
             color: white;
@@ -60,11 +71,13 @@
             border: none;
         }
 
+        /* Changes the logout button background color when the user hovers over it */
         .btn-logout:hover {
             background-color: #146c43;
             color: white;
         }
 
+        /* Defines the appearance and spacing of the Cancel button */
         .btn-login {
             width: 100%;
             padding: 12px;
@@ -72,6 +85,7 @@
             border-radius: 8px;
         }
 
+        /* Styles the copyright information displayed at the bottom of the card */
         .footer-text {
             color: #777;
             font-size: 13px;
@@ -84,39 +98,39 @@
 
 <body>
 
-    <!-- Main logout confirmation container -->
+    <!-- Main container that displays the logout confirmation message and buttons -->
     <div class="logout-card">
 
-        <!-- Displays logout icon -->
+        <!-- Displays a green checkmark icon to represent the logout confirmation -->
         <div class="logout-icon">
             &#10003;
         </div>
 
-        <!-- Displays project name -->
+        <!-- Displays the name of the GeneWeaver project -->
         <h2>GeneWeaver</h2>
 
-        <!-- Displays logout heading -->
+        <!-- Displays the logout confirmation question with Bootstrap top margin spacing -->
         <h4 class="mt-3">Are you sure you want to logout?</h4>
 
-        <!-- Provides logout information -->
+        <!-- Displays a thank-you message informing the user about session closure -->
         <p class="text-muted mt-3">
             Thank you for using GeneWeaver.
             Your DNA analysis session will be closed.
         </p>
 
-        <!-- Sends the user to the Flask logout route -->
+        <!-- Creates a logout link that redirects the user to the Flask logout route -->
         <a href="{{ url_for('logout') }}"
            class="btn btn-logout mt-3">
             Yes, Logout
         </a>
 
-        <!-- Returns the user to the dashboard -->
+        <!-- Creates a cancel button that redirects the user back to the Flask index route -->
         <a href="{{ url_for('index') }}"
            class="btn btn-outline-success btn-login">
             Cancel
         </a>
 
-        <!-- Displays project footer -->
+        <!-- Displays the project copyright notice and reserved rights information -->
         <div class="footer-text">
             &copy; 2026 GeneWeaver | All Rights Reserved
         </div>
